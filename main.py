@@ -978,8 +978,8 @@ class Plugin(PluginBase):
         file_handler.setFormatter(formatter)
         
         # 设置日志级别
-        logger.setLevel(logging.DEBUG)
-        file_handler.setLevel(logging.DEBUG)
+        logger.setLevel(logging.INFO)
+        file_handler.setLevel(logging.INFO)
         
         # 添加处理器
         logger.addHandler(file_handler)
@@ -1100,8 +1100,32 @@ class Plugin(PluginBase):
 
             if is_dark:
                 ui_file_path = os.path.join(base_directory, "plugins", "cw-lessons-displayer", "ui", "default_dark.ui")
+            
+            # 在浅色模式下，尝试匹配主程序当前的主题
             else:
-                ui_file_path = os.path.join(base_directory, "plugins", "cw-lessons-displayer", "ui", "default_light.ui")
+                try:
+                    # 1. 定位主程序配置文件路径
+                    main_config_path = os.path.join(base_directory, "config", "config.ini")
+
+                    # 2. 获取主程序设定的主题名称
+                    main_config = configparser.ConfigParser()
+                    main_config.read(main_config_path, encoding="utf-8")
+                    main_theme = main_config.get("General", "theme")
+
+                    # 3.检查与主程序主题名称匹配的UI文件是否存在
+                    theme_ui_path = os.path.join(plugin_ui_dir, f"{main_theme}.ui")
+                    if os.path.exists(theme_ui_path):
+                        # 匹配成功，使用与主程序主题同名的UI文件
+                        ui_file_path = theme_ui_path
+
+                    # 匹配失败，回退至浅色模式默认UI文件
+                    else:
+                        ui_file_path = os.path.join(plugin_ui_dir, "default_light.ui")
+
+                # 异常处理：在读取失败时回退到浅色模式默认UI文件
+                except Exception:
+                    ui_file_path = os.path.join(plugin_ui_dir, "default_light.ui")
+                    logger.error("读取主程序主题配置失败，使用浅色模式默认ui文件")
             
             logger.info(f"尝试加载UI文件: {ui_file_path}")
             
