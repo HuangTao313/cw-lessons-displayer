@@ -1104,8 +1104,9 @@ class Plugin(PluginBase):
             # 在浅色模式下，尝试匹配主程序当前的主题
             else:
                 try:
-                    # 1. 定位主程序配置文件路径
+                    # 1. 定位主程序配置文件路径和插件UI文件路径
                     main_config_path = os.path.join(base_directory, "config", "config.ini")
+                    plugin_ui_dir = os.path.join(base_directory, "plugins", "cw-lessons-displayer", "ui")
 
                     # 2. 获取主程序设定的主题名称
                     main_config = configparser.ConfigParser()
